@@ -2,11 +2,7 @@
   "use strict";
   if (window.__ngpEnquiryEventsInstalled) return;
   window.__ngpEnquiryEventsInstalled = true;
-
-  // Keep the NGP GA4 property clean: only the canonical production hostname
-  // may send enquiry events. Consent remains required.
   if (window.location.hostname !== "ngpintegratedservices.com") return;
-
   function hasAnalyticsConsent() {
     try { return window.localStorage.getItem("ngp-consent") === "accepted"; }
     catch (error) { return false; }
@@ -27,19 +23,15 @@
       send("phone_click", { contact_method: "telephone" });
       return;
     }
-    if (/^(https?:)?\/\/(?:wa\.me|api\.whatsapp\.com|www\.whatsapp\.com)(?:\/|$)/i.test(href)) {
+    if (/^(https?:)?\\/\\/(?:wa\\.me|api\\.whatsapp\\.com|www\\.whatsapp\\.com)(?:\\/|$)/i.test(href)) {
       send("whatsapp_click", { contact_method: "whatsapp" });
     }
   }, true);
-  document.addEventListener("submit", function (event) {
-    var form = event.target;
-    if (!form || form.tagName !== "FORM") return;
-    if (typeof form.checkValidity === "function" && !form.checkValidity()) return;
-    var destination = (form.getAttribute("action") || "").toLowerCase().startsWith("mailto:")
-      ? "email_client" : "website";
+  // Count a lead only after Formspree confirms receipt.
+  document.addEventListener("ngp:form-success", function (event) {
     send("generate_lead", {
-      form_id: form.id || "contact-form",
-      submission_method: destination
+      form_id: event.detail && event.detail.formId ? event.detail.formId : "ngp-contact-form",
+      submission_method: "formspree_confirmed"
     });
-  }, true);
+  });
 })();
