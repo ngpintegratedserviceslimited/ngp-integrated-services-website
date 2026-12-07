@@ -24,7 +24,20 @@
       return;
     }
     if (/^(https?:)?\/\/(?:wa\.me|api\.whatsapp\.com|www\.whatsapp\.com)(?:\/|$)/i.test(href)) {
-      send("whatsapp_click", { contact_method: "whatsapp" });
+      var serviceByPath = {
+        "/smart-security": "smart_security",
+        "/engineering-infrastructure": "borehole_infrastructure",
+        "/logistics": "transport_logistics",
+        "/ict-digital": "ict_telecoms_digital",
+        "/printing-signage": "printing_signage_sound",
+        "/facility-cleaning": "facility_cleaning",
+        "/consultancy": "consultancy_training_academy"
+      };
+      send("whatsapp_click", {
+        contact_method: "whatsapp",
+        service_category: serviceByPath[window.location.pathname.replace(/\/$/, "")] || "general",
+        button_type: (link.classList && link.classList.contains("float-wa")) ? "floating_whatsapp" : "service_cta"
+      });
     }
   }, true);
   // Count a lead only after Formspree confirms receipt.
