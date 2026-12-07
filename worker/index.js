@@ -24,7 +24,7 @@ export default {
       url.protocol = "https:";
       if (isWww) url.hostname = "ngpintegratedservices.com";
       if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
-        url.pathname = url.pathname.replace(/\\/+$/, "");
+        url.pathname = url.pathname.replace(/\/+$/, "");
       }
       return Response.redirect(url.toString(), 301);
     }
@@ -37,7 +37,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
-      url.pathname = url.pathname.replace(/\\/+$/, "");
+      url.pathname = url.pathname.replace(/\/+$/, "");
       return Response.redirect(url.toString(), 301);
     }
 
