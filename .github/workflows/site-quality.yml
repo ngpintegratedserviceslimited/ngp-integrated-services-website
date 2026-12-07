@@ -5,6 +5,8 @@ on:
     branches: [main, "quality/**", "content/**", "fix/**"]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       site_base_url:
@@ -38,6 +40,10 @@ jobs:
         run: node scripts/test-mobile-homepage-browser.mjs
       - name: Verify readable and minified enquiry tracking behave identically
         run: node scripts/test-enquiry-events.mjs
+      - name: Test Worker API hostname and canonical routing
+        run: node scripts/test-worker-routing.mjs
+      - name: Test Formspree confirmed-lead behaviour
+        run: node scripts/test-contact-form.mjs
       - name: Inventory referenced media assets
         run: node scripts/media-inventory.mjs
       - name: Validate Cloudflare Worker and static asset bundle (dry run)
@@ -45,7 +51,7 @@ jobs:
 
   live-smoke:
     name: Live or preview HTTP smoke test
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     env:
       SITE_BASE_URL: ${{ inputs.site_base_url || 'https://ngpintegratedservices.com' }}
