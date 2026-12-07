@@ -35,7 +35,7 @@
       };
       send("whatsapp_click", {
         contact_method: "whatsapp",
-        service_category: serviceByPath[window.location.pathname.replace(/\\/$/, "")] || "general",
+        service_category: serviceByPath[window.location.pathname.replace(/\/$/, "")] || "general",
         button_type: (link.classList && link.classList.contains("float-wa")) ? "floating_whatsapp" : "service_cta"
       });
     }
