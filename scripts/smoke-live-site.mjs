@@ -40,6 +40,26 @@ function collectAssets(html, pageUrl) {
   for (const match of html.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) addAsset(match[1], pageUrl);
 }
 
+// API hostname is deliberately not an API: safe reads redirect and writes fail closed.
+for (const method of ["GET", "HEAD"]) {
+  try {
+    const response = await request("https://api.ngpintegratedservices.com/", { method, redirect: "manual" });
+    const target = response.headers.get("location");
+    if (response.status !== 301 || target !== "https://ngpintegratedservices.com/") {
+      fail("api hostname " + method + " must redirect to the canonical homepage; got HTTP " + response.status);
+    } else log("PASS api hostname " + method + " -> canonical homepage");
+    if (response.body) await response.body.cancel();
+  } catch (error) { fail("api hostname " + method + " probe failed: " + error.message); }
+}
+try {
+  const response = await request("https://api.ngpintegratedservices.com/", { method: "POST", redirect: "manual" });
+  const cacheControl = response.headers.get("cache-control") || "";
+  if (response.status !== 404 || !cacheControl.includes("no-store")) {
+    fail("api hostname POST must fail closed with no-store HTTP 404; got HTTP " + response.status);
+  } else log("PASS api hostname POST -> no-store HTTP 404");
+  if (response.body) await response.body.cancel();
+} catch (error) { fail("api hostname POST probe failed: " + error.message); }
+
 for (const file of ["/robots.txt", "/ads.txt", "/sitemap.xml"]) {
   try {
     const response = await request(new URL(file, base));
