@@ -23,7 +23,7 @@
       send("phone_click", { contact_method: "telephone" });
       return;
     }
-    if (/^(https?:)?\\/\\/(?:wa\\.me|api\\.whatsapp\\.com|www\\.whatsapp\\.com)(?:\\/|$)/i.test(href)) {
+    if (/^(https?:)?\/\/(?:wa\.me|api\.whatsapp\.com|www\.whatsapp\.com)(?:\/|$)/i.test(href)) {
       send("whatsapp_click", { contact_method: "whatsapp" });
     }
   }, true);
