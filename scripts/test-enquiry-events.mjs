@@ -7,7 +7,7 @@ function run(scriptPath, hostname = "ngpintegratedservices.com", consent = "acce
   const window = { __ngpEnquiryEventsInstalled: false, location: { hostname, pathname: "/contact" }, localStorage: { getItem: () => consent }, gtag: (...args) => calls.push(args) };
   const document = { addEventListener: (name, callback) => { listeners[name] = callback; } };
   vm.runInNewContext(fs.readFileSync(scriptPath, "utf8"), { window, document });
-  if (listeners.click) for (const href of ["tel:+2349012532054", "https://wa.me/2348162371966"]) {
+  if (listeners.click) for (const href of ["tel:+2348162371966", "https://wa.me/2348162371966"]) {
     const link = { getAttribute: () => href };
     listeners.click({ target: { closest: () => link } });
   }
